@@ -44,7 +44,7 @@ TIERS = {
 }
 
 DEMO_LIMITS = {
-    "maxAgents": 3,
+    "maxAgents": 11,  # Fork 2026-12-06: maxAgents 3 -> 11
     "browserPanel": False,
     "smsPanel": False,
     "cronManager": False,

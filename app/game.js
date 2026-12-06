@@ -16786,7 +16786,6 @@ function _agentMenuActions(agent) {
     var chatOnly = (_agentMenu.can[key] || {}).access === 'chat';
     var hasBubble = !!(agentChatData[key] && agentChatData[key].length);
     var bubbleShown = hasBubble && !chatMinimized[key];
-    var demo = !!(window._voLicense && window._voLicense.demo);
     var chatApi = window.VirtualOfficeChat;
     var primary = [
         { key: 'chat', icon: 'i-chat', label: 'Chat', hint: 'Open a chat window' },
@@ -16805,13 +16804,13 @@ function _agentMenuActions(agent) {
     if (document.getElementById('agent-workspace-panel')) {
         more.push({ key: 'workspace', icon: 'i-info', label: 'Agent workspace', hint: 'Tasks, files and notes' });
     }
-    // Its voice is free (Settings > Voice, on this agent); Agent Studio (looks, desks) needs a license in the demo.
+    // Its voice is free (Settings > Voice, on this agent). Fork 2026-12-06:
+    // Agent Studio (looks, desks) is unlocked in demo mode; the server never
+    // gated it, only the client upsell did.
     if (window.VOUI && typeof window.VOUI.openAgentVoice === 'function') {
         more.push({ key: 'voice', icon: 'i-mic', label: 'Voice', hint: 'How it sounds' });
     }
-    more.push(demo
-        ? { key: 'studio', icon: 'i-palette', label: 'Look and desk', hint: 'Needs a license', locked: 'upsell' }
-        : { key: 'studio', icon: 'i-palette', label: 'Look and desk', hint: 'Agent Studio' });
+    more.push({ key: 'studio', icon: 'i-palette', label: 'Look and desk', hint: 'Agent Studio' });
     return { primary: primary, more: more };
 }
 
@@ -25057,10 +25056,9 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
 
 // --- EDIT MODE TOGGLE (called from toolbar button) ---
 function toggleEditMode() {
-    if (window._voLicense && window._voLicense.demo) {
-        _voShowUpsell('edit', 'Office editing is a licensed feature', 'Place furniture, resize the office, paint floors and walls, and use layouts from the marketplace with a license key.');
-        return;
-    }
+    // Fork 2026-12-06: office editing unlocked in demo mode (was: upsell +
+    // return when lic.demo). The server never gated layout saves
+    // (POST /api/office-config is ungated); only this client check blocked it.
     if (!editMode && !_voLazyReady('editor')) { _voLazyLoad('editor', function() { if (!editMode) toggleEditMode(); }); return; }
     editMode = !editMode;
     var btn = document.getElementById('btn-edit-office');
@@ -25919,10 +25917,9 @@ document.addEventListener('click', function(e) {
     _voLazyLoad('studio', function() { if (window.VOStudio && typeof window.VOStudio.openFor === 'function') window.VOStudio.openFor(id); });
 });
 function toggleAgentPanel() {
-    if (window._voLicense && window._voLicense.demo) {
-        _voShowUpsell('agents', 'Agent Studio is a licensed feature', _VO_STUDIO_UPSELL_BODY);
-        return;
-    }
+    // Fork 2026-12-06: Agent Studio unlocked in demo mode (was: upsell +
+    // return when lic.demo). The server never gated it; only this client
+    // check blocked it.
     if (!_voLazyReady('studio')) {
         _voLazyLoad('studio', function() {
             var p = document.getElementById('agent-creator-panel');

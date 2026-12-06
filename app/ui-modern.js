@@ -451,7 +451,7 @@
         cron: { title: 'Cron jobs are a licensed feature', body: 'Schedule recurring work for your agents and watch every run from the Cron page with a license key.' },
         sms: { title: 'The SMS panel is a licensed feature', body: 'Read and answer text messages through your agents with a license key.' },
         browser: { title: 'The agent browser is a licensed feature', body: 'Watch your agents browse the web in a live window, and take control when you need to, with a license key.' },
-        agentsMax: { title: 'The demo runs up to 3 agents', body: 'A license key removes the agent limit.' }
+        agentsMax: { title: 'The demo runs up to 11 agents', body: 'A license key removes the agent limit.' }
     };
 
     function showUpsell(options) {
@@ -460,7 +460,7 @@
         return dialog({
             title: options.title || copy.title || 'This is a licensed feature',
             body: (options.body || copy.body || 'A license key unlocks every feature of the office.') +
-                '\n\nThe demo keeps working as it is: up to 3 agents, chat, voice, projects, meetings and themes.',
+                '\n\nThe demo keeps working as it is: up to 11 agents, chat, voice, projects, meetings and themes.',
             icon: 'lock',
             actions: [
                 { id: 'later', label: 'Not now' },
@@ -477,7 +477,12 @@
         var lic = currentLicense;
         if (!lic) return false;
         var limits = lic.limits || {};
-        if (gate === 'agents' || gate === 'edit') return !!lic.demo;
+        // Fork 2026-12-06: 'agents' and 'edit' are unlocked in demo mode so
+        // Agent Studio (looks, desks) and office editing work without a
+        // license. The server never gated these (office-config saves are
+        // ungated); only the client upsell blocked them. Other gates
+        // (cron/sms/browser) are unchanged.
+        if (gate === 'agents' || gate === 'edit') return false;
         if (gate === 'cron') return limits.cronManager === false;
         if (gate === 'sms') return limits.smsPanel === false;
         if (gate === 'browser') return limits.browserPanel === false;
